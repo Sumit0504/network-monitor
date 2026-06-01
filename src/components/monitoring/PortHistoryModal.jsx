@@ -49,7 +49,7 @@ export default function PortHistoryModal({
 
         const response = await fetch(
 
-          `http://127.0.0.1:5000/api/interface-history/${port.interface_id}`
+          `/api/interface-history/${port.interface_id}`
 
         );
 

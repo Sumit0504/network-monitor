@@ -126,6 +126,68 @@ def update_settings():
                 data["temp_critical_threshold"]
             ))
 
+            # Dynamically recalculate switch status and alerts based on the new thresholds
+            cursor.execute("""
+                SELECT h.switch_id, h.temperature, h.cpu_usage, s.switch_name, s.ip_address 
+                FROM switch_health h
+                JOIN switches s ON h.switch_id = s.switch_id
+            """)
+            health_records = cursor.fetchall()
+
+            temp_warn = float(data["temp_warning_threshold"])
+            temp_crit = float(data["temp_critical_threshold"])
+
+            for h in health_records:
+                switch_id = h["switch_id"]
+                temperature = h["temperature"]
+                cpu = h["cpu_usage"] or 0
+                switch_name = h["switch_name"]
+                ip = h["ip_address"]
+
+                new_status = "ONLINE"
+                temp_severity = None
+
+                if temperature >= temp_warn:
+                    new_status = "WARNING"
+                    temp_severity = "WARNING"
+                if temperature >= temp_crit:
+                    new_status = "CRITICAL"
+                    temp_severity = "CRITICAL"
+                if cpu > 80:
+                    new_status = "WARNING"
+                if cpu > 90:
+                    new_status = "CRITICAL"
+
+                cursor.execute("""
+                    UPDATE switches 
+                    SET status = %s 
+                    WHERE switch_id = %s
+                """, (new_status, switch_id))
+
+                if temp_severity:
+                    cursor.execute("""
+                        SELECT alert_id FROM alerts 
+                        WHERE switch_id = %s AND metric_type = 'TEMPERATURE' AND resolved = 0
+                    """, (switch_id,))
+                    existing = cursor.fetchone()
+                    if not existing:
+                        cursor.execute("""
+                            INSERT INTO alerts (switch_id, severity, metric_type, metric_value, message)
+                            VALUES (%s, %s, 'TEMPERATURE', %s, %s)
+                        """, (switch_id, temp_severity, str(temperature), f"High temperature detected on {switch_name}"))
+                    else:
+                        cursor.execute("""
+                            UPDATE alerts 
+                            SET severity = %s, metric_value = %s
+                            WHERE alert_id = %s
+                        """, (temp_severity, str(temperature), existing["alert_id"]))
+                else:
+                    cursor.execute("""
+                        UPDATE alerts 
+                        SET resolved = 1, resolved_at = CURRENT_TIMESTAMP, resolved_by = 'SYSTEM_SETTINGS'
+                        WHERE switch_id = %s AND metric_type = 'TEMPERATURE' AND resolved = 0
+                    """, (switch_id,))
+
             conn.commit()
 
         return jsonify({

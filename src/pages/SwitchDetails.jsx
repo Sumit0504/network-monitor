@@ -75,7 +75,7 @@ export default function SwitchDetails() {
   useEffect(() => {
 
     fetch(
-      "http://127.0.0.1:5000/api/switches"
+      "/api/switches"
     )
       .then((res) => res.json())
 
@@ -113,7 +113,7 @@ export default function SwitchDetails() {
         try {
         
           const historyRes = await fetch(
-            `http://127.0.0.1:5000/api/health-history/${id}`
+            `/api/health-history/${id}`
           );
         
           if (historyRes.ok) {
@@ -160,7 +160,7 @@ export default function SwitchDetails() {
 
         const intRes = await fetch(
         
-          `http://127.0.0.1:5000/api/interfaces/${id}`
+          `/api/interfaces/${id}`
         
         );
 
@@ -175,7 +175,7 @@ export default function SwitchDetails() {
         // =====================================
 
         const alertRes = await fetch(
-          "http://127.0.0.1:5000/api/alerts"
+          "/api/alerts"
         );
 
         const alertData =

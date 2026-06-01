@@ -58,7 +58,7 @@ export default function Dashboard() {
         // =====================================
 
         const switchRes = await fetch(
-          "http://127.0.0.1:5000/api/switches"
+          "/api/switches"
         );
 
         const switchData =
@@ -69,7 +69,7 @@ export default function Dashboard() {
         // =====================================
 
         const healthRes = await fetch(
-          "http://127.0.0.1:5000/api/switch-status"
+          "/api/switch-status"
         );
 
         const healthData =
@@ -80,7 +80,7 @@ export default function Dashboard() {
         // =====================================
 
         const alertRes = await fetch(
-          "http://127.0.0.1:5000/api/alerts"
+          "/api/alerts"
         );
 
         const alertData =
@@ -91,7 +91,7 @@ export default function Dashboard() {
         // =====================================
 
         const logRes = await fetch(
-          "http://127.0.0.1:5000/api/logs"
+          "/api/logs"
         );
 
         const logData =
@@ -102,7 +102,7 @@ export default function Dashboard() {
         // =====================================
 
         const intRes = await fetch(
-          "http://127.0.0.1:5000/api/interfaces"
+          "/api/interfaces"
         );
 
         const intData =
@@ -170,7 +170,7 @@ export default function Dashboard() {
   // =====================================================
 
   const onlineCount = switches.filter(
-    (s) => s.status === "ONLINE"
+    (s) => s.status !== "OFFLINE"
   ).length;
 
   const avgCpu =

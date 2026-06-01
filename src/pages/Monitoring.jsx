@@ -54,7 +54,7 @@ export default function Monitoring() {
         // =====================================
 
         const switchRes = await fetch(
-          "http://127.0.0.1:5000/api/switches"
+          "/api/switches"
         );
 
         const switchesData =
@@ -65,7 +65,7 @@ export default function Monitoring() {
         // =====================================
 
         const healthRes = await fetch(
-          "http://127.0.0.1:5000/api/switch-status"
+          "/api/switch-status"
         );
 
         const healthJson =
@@ -76,7 +76,7 @@ export default function Monitoring() {
         // =====================================
 
         const intRes = await fetch(
-          "http://127.0.0.1:5000/api/interfaces"
+          "/api/interfaces"
         );
 
         const intJson =
@@ -208,7 +208,7 @@ export default function Monitoring() {
 
   const onlineCount =
     switches.filter(
-      (s) => s.status === "ONLINE"
+      (s) => s.status !== "OFFLINE"
     ).length;
 
   const criticalCount =

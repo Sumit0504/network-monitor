@@ -51,7 +51,7 @@ export default function FanModal({
 
         const response = await fetch(
 
-          `http://127.0.0.1:5000/api/fans/${switchData.switch_id}`
+          `/api/fans/${switchData.switch_id}`
         );
 
         const data =

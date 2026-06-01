@@ -58,6 +58,8 @@ def get_alerts():
                     a.metric_type,
                     a.metric_value,
                     a.message,
+                    a.resolved,
+                    a.resolved_at,
                     a.created_at,
                     s.switch_name,
                     s.ip_address
@@ -66,13 +68,18 @@ def get_alerts():
 
                 JOIN switches s
                 ON a.switch_id = s.switch_id
-                           
-                WHERE a.resolved = 0           
+
                 ORDER BY a.created_at DESC
 
             """)
 
             alerts = cursor.fetchall()
+
+            for a in alerts:
+                if a.get("created_at"):
+                    a["created_at"] = a["created_at"].strftime("%Y-%m-%dT%H:%M:%S")
+                if a.get("resolved_at"):
+                    a["resolved_at"] = a["resolved_at"].strftime("%Y-%m-%dT%H:%M:%S")
 
         return jsonify(alerts)
 

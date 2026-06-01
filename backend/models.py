@@ -326,7 +326,7 @@ class InterfaceStatusLog(db.Model):
         db.String(20)
     )
 
-    created_at = db.Column(
+    changed_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
     )
@@ -421,3 +421,37 @@ class SystemLog(db.Model):
         db.DateTime,
         default=datetime.utcnow
     )
+
+# =====================================================
+# NETWORK SETTINGS
+# =====================================================
+
+class NetworkSettings(db.Model):
+
+    __tablename__ = "network_settings"
+
+    setting_id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    polling_interval = db.Column(
+        db.Integer,
+        default=60
+    )
+
+    temp_warning_threshold = db.Column(
+        db.Float,
+        default=70.0
+    )
+
+    temp_critical_threshold = db.Column(
+        db.Float,
+        default=85.0
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )

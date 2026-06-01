@@ -92,7 +92,7 @@ export default function Alerts() {
       try {
 
         const response = await fetch(
-          "http://127.0.0.1:5000/api/alerts"
+          "/api/alerts"
         );
 
         const data = await response.json();
@@ -154,7 +154,7 @@ export default function Alerts() {
 
       await fetch(
 
-        `http://127.0.0.1:5000/api/alerts/${alertId}/resolve`,
+        `/api/alerts/${alertId}/resolve`,
 
         {
           method: "PUT"

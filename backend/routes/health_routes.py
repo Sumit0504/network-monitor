@@ -53,7 +53,10 @@ def get_health_history(switch_id):
                 log.fan_status,
 
                 "logged_at":
-                log.checked_at
+                log.checked_at.strftime("%Y-%m-%dT%H:%M:%S") if log.checked_at else None,
+
+                "checked_at":
+                log.checked_at.strftime("%Y-%m-%dT%H:%M:%S") if log.checked_at else None
             })
 
         return jsonify(result), 200

@@ -75,6 +75,10 @@ def get_logs():
 
             logs = cursor.fetchall()
 
+            for l in logs:
+                if l.get("created_at"):
+                    l["created_at"] = l["created_at"].strftime("%Y-%m-%dT%H:%M:%S")
+
         return jsonify(logs)
 
     except Exception as e:

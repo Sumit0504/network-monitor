@@ -48,7 +48,7 @@ export default function Settings() {
 
         const response = await fetch(
 
-          "http://127.0.0.1:5000/api/settings"
+          "/api/settings"
         );
 
         const data = await response.json();
@@ -99,7 +99,7 @@ export default function Settings() {
 
       const response = await fetch(
 
-        "http://127.0.0.1:5000/api/settings",
+        "/api/settings",
 
         {
 

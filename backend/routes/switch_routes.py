@@ -2,7 +2,8 @@ from flask import Blueprint, jsonify
 
 from models import (
     Switch,
-    SwitchHealth
+    SwitchHealth,
+    NetworkSettings
 )
 
 from sqlalchemy import func
@@ -95,13 +96,18 @@ def switch_status():
             # CALCULATE STATUS
             # =========================================
 
+            # Load dynamic thresholds
+            settings = NetworkSettings.query.first()
+            temp_warn = settings.temp_warning_threshold if settings else 45.0
+            temp_crit = settings.temp_critical_threshold if settings else 60.0
+
             calculated_status = "ONLINE"
 
-            if cpu > 80 or temperature > 45:
+            if cpu > 80 or temperature >= temp_warn:
 
                 calculated_status = "WARNING"
 
-            if cpu > 90 or temperature > 60:
+            if cpu > 90 or temperature >= temp_crit:
 
                 calculated_status = "CRITICAL"
 
