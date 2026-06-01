@@ -1,0 +1,10 @@
+{
+  "name": "Network Monitor",
+  "short_name": "NetMonitor",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#06b6d4",
+  "description": "Real-time Network Monitoring Dashboard",
+  "icons": []
+}
