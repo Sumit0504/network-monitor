@@ -153,18 +153,6 @@ export default function Monitoring() {
   }, []);
 
   // =====================================================
-  // FILTER SWITCH TYPES
-  // =====================================================
-
-  const edgeSwitches = switches.filter(
-    (s) => s.switch_type === "EDGE"
-  );
-
-  const coreSwitches = switches.filter(
-    (s) => s.switch_type === "CORE"
-  );
-
-  // =====================================================
   // GET HEALTH
   // =====================================================
 
@@ -174,6 +162,30 @@ export default function Monitoring() {
       (h) => h.switch_id === switchId
     );
   };
+
+  // =====================================================
+  // MERGED SWITCHES WITH LIVE STATUS
+  // =====================================================
+
+  const mergedSwitches = switches.map((sw) => {
+    const health = getLatestHealth(sw.switch_id);
+    return {
+      ...sw,
+      ...health
+    };
+  });
+
+  // =====================================================
+  // FILTER SWITCH TYPES
+  // =====================================================
+
+  const edgeSwitches = mergedSwitches.filter(
+    (s) => s.switch_type === "EDGE"
+  );
+
+  const coreSwitches = mergedSwitches.filter(
+    (s) => s.switch_type === "CORE"
+  );
 
   // =====================================================
   // GET PORTS
@@ -207,17 +219,17 @@ export default function Monitoring() {
   // =====================================================
 
   const onlineCount =
-    switches.filter(
+    mergedSwitches.filter(
       (s) => s.status !== "OFFLINE"
     ).length;
 
   const criticalCount =
-    switches.filter(
+    mergedSwitches.filter(
       (s) => s.status === "CRITICAL"
     ).length;
 
   const warningCount =
-    switches.filter(
+    mergedSwitches.filter(
       (s) => s.status === "WARNING"
     ).length;
 
@@ -396,14 +408,7 @@ export default function Monitoring() {
               <SwitchCard
                 key={sw.switch_id}
 
-                sw={{
-
-                  ...sw,
-
-                  ...getLatestHealth(
-                    sw.switch_id
-                  )
-                }}
+                sw={sw}
 
                 health={getLatestHealth(
                   sw.switch_id
@@ -452,14 +457,7 @@ export default function Monitoring() {
               <SwitchCard
                 key={sw.switch_id}
 
-                sw={{
-
-                  ...sw,
-
-                  ...getLatestHealth(
-                    sw.switch_id
-                  )
-                }}
+                sw={sw}
 
                 health={getLatestHealth(
                   sw.switch_id
