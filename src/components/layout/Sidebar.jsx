@@ -1,11 +1,20 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  LayoutDashboard, Monitor, FileText, 
-  AlertTriangle, Settings, Radio, ChevronLeft, ChevronRight 
+import {
+  LayoutDashboard,
+  Monitor,
+  FileText,
+  AlertTriangle,
+  Settings,
+  Radio,
+  ChevronLeft,
+  ChevronRight,
+  Bot
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+
+//                                                                    ^^^  add Bot
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -13,6 +22,7 @@ const navItems = [
   { path: '/logs', label: 'System Logs', icon: FileText },
   { path: '/alerts', label: 'Alerts', icon: AlertTriangle },
   { path: '/settings', label: 'Settings', icon: Settings },
+  { path: "/assistant",  icon: Bot,              label: "AI Assistant" },
 ];
 
 export default function Sidebar({ collapsed, onToggle }) {

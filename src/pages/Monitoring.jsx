@@ -19,7 +19,7 @@ import {
 
 } from "lucide-react";
 
-import socket from "@/lib/socket";
+//  import socket from "@/lib/socket";
 
 export default function Monitoring() {
 
@@ -53,34 +53,17 @@ export default function Monitoring() {
         // FETCH SWITCHES
         // =====================================
 
-        const switchRes = await fetch(
-          "/api/switches"
-        );
+        const [switchRes, healthRes, intRes] = await Promise.all([
+          fetch("/api/switches"),
+          fetch("/api/switch-status"),
+          fetch("/api/interfaces")
+        ]);
 
-        const switchesData =
-          await switchRes.json();
+      
 
-        // =====================================
-        // FETCH STATUS / HEALTH
-        // =====================================
-
-        const healthRes = await fetch(
-          "/api/switch-status"
-        );
-
-        const healthJson =
-          await healthRes.json();
-
-        // =====================================
-        // FETCH INTERFACES
-        // =====================================
-
-        const intRes = await fetch(
-          "/api/interfaces"
-        );
-
-        const intJson =
-          await intRes.json();
+        const switchesData = await switchRes.json();
+        const healthJson = await healthRes.json();
+        const intJson = await intRes.json();
 
         // =====================================
         // UPDATE STATE
@@ -109,31 +92,31 @@ export default function Monitoring() {
     // LIVE SOCKET SWITCH STATUS
     // =====================================
 
-    socket.on(
-      "switch_status",
-      (data) => {
+    // socket.on(
+    //   "switch_status",
+    //   (data) => {
       
-        console.log(
-          "🖧 LIVE STATUS:",
-          data
-        );
+    //     console.log(
+    //       "🖧 LIVE STATUS:",
+    //       data
+    //     );
       
-        setSwitches((prev) =>
+    //     setSwitches((prev) =>
         
-          prev.map((sw) =>
+    //       prev.map((sw) =>
           
-            sw.ip_address === data.ip
+    //         sw.ip_address === data.ip
 
-              ? {
-                  ...sw,
-                  status: data.status
-                }
+    //           ? {
+    //               ...sw,
+    //               status: data.status
+    //             }
               
-              : sw
-          )
-        );
-      }
-    );
+    //           : sw
+    //       )
+    //     );
+    //   }
+    // );
 
     // INITIAL FETCH
 
@@ -146,9 +129,9 @@ export default function Monitoring() {
       5000
     );
 
-    return () =>{
+    return () => {
       clearInterval(interval);
-      socket.off("switch_status");}
+    };
 
   }, []);
 

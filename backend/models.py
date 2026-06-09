@@ -1,6 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 db = SQLAlchemy()
@@ -42,7 +42,7 @@ class User(db.Model):
 
     created_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 # =====================================================
@@ -194,7 +194,7 @@ class SwitchHealth(db.Model):
 
     checked_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 # =====================================================
@@ -236,9 +236,9 @@ class SwitchHealthLog(db.Model):
         db.String(20)
     )
 
-    checked_at = db.Column(
+    logged_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 # =====================================================
@@ -270,7 +270,7 @@ class Interface(db.Model):
 
     last_changed = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 class Fan(db.Model):
@@ -299,7 +299,7 @@ class Fan(db.Model):
 
     created_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 class InterfaceStatusLog(db.Model):
@@ -328,7 +328,7 @@ class InterfaceStatusLog(db.Model):
 
     changed_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
     
 
@@ -379,7 +379,7 @@ class NetworkAlert(db.Model):
 
     created_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 # =====================================================
@@ -419,7 +419,7 @@ class SystemLog(db.Model):
 
     created_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 # =====================================================
@@ -452,6 +452,6 @@ class NetworkSettings(db.Model):
 
     updated_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         onupdate=datetime.utcnow
-    )
+    )

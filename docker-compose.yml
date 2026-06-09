@@ -1,40 +1,73 @@
 version: '3.8'
 
 services:
+
   db:
     image: mysql:8.0
     container_name: nexus_db
-    restart: always
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
     environment:
       MYSQL_DATABASE: network_monitor
       MYSQL_ROOT_PASSWORD: '1234'
-    ports:
-      - "3306:3306"
+      
+
     volumes:
       - mysql_data:/var/lib/mysql
+
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p1234"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
 
   backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
+
     container_name: nexus_backend
-    restart: always
+    restart: unless-stopped
+
     environment:
       DB_HOST: db
       DB_USER: root
       DB_PASSWORD: '1234'
       DB_NAME: network_monitor
-      JWT_SECRET_KEY: 'a8d566a62ea52fee59eca440d0f46c55b848ecac8aeea665d6f460075854714'
+      JWT_SECRET_KEY: "a8d566a62ea52fee59eca440d0f46c55b848ecac8aeea665d6f460075854714"
+
     ports:
       - "5000:5000"
+
     depends_on:
       db:
         condition: service_healthy
+
+    volumes:
+      - ./backend/switch_health_logs:/app/switch_health_logs
+
+  netmonitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+
+    container_name: nexus_netmonitor
+    restart: unless-stopped
+
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: '1234'
+      DB_NAME: network_monitor
+
+    command: python -u Net.py
+
+    depends_on:
+      db:
+        condition: service_healthy
+
     volumes:
       - ./backend/switch_health_logs:/app/switch_health_logs
 
@@ -42,10 +75,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+
     container_name: nexus_frontend
-    restart: always
+    restart: unless-stopped
+
     ports:
       - "80:80"
+
     depends_on:
       - backend
 

@@ -6,7 +6,7 @@ import time
 import os
 import re
 from dotenv import load_dotenv
-from app import socketio
+# from app import socketio
 
 load_dotenv()
 
@@ -333,66 +333,80 @@ def update_health_to_db(
             # =========================================
             # TEMPERATURE ALERT
             # =========================================
-
+            
             if temperature >= temp_critical:
             
                 severity = "CRITICAL"
-
+            
             elif temperature >= temp_warning:
             
                 severity = "WARNING"
-
+            
             else:
             
                 severity = None
-
-
+            
+            
             # =========================================
-            # CREATE ALERT
+            # ALERT ENGINE
             # =========================================
-
+            
             if severity:
             
-                # =========================================
+                # =====================================
                 # CHECK EXISTING ACTIVE ALERT
-                # =========================================
-
+                # =====================================
+            
                 cursor.execute("""
-
                     SELECT alert_id
-
                     FROM alerts
-
                     WHERE switch_id=%s
                     AND metric_type='TEMPERATURE'
                     AND resolved=0
-
                 """, (switch_id,))
-
+            
                 existing_alert = cursor.fetchone()
-
-                # =========================================
-                # CREATE ALERT ONLY IF NOT EXISTS
-                # =========================================
-
-                if not existing_alert:
-
+            
+                # =====================================
+                # UPDATE EXISTING ALERT
+                # =====================================
+            
+                if existing_alert:
+                
                     cursor.execute("""
-
+                        UPDATE alerts
+                        SET
+                            severity=%s,
+                            metric_value=%s,
+                            message=%s
+                        WHERE alert_id=%s
+                    """, (
+                        severity,
+                        str(temperature),
+                        f"High temperature detected on {ip}",
+                        existing_alert["alert_id"]
+                    ))
+            
+                # =====================================
+                # CREATE NEW ALERT
+                # =====================================
+            
+                else:
+                
+                    cursor.execute("""
                         INSERT INTO alerts
                         (
                             switch_id,
                             severity,
                             metric_type,
                             metric_value,
-                            message
+                            message,
+                            resolved
                         )
-
                         VALUES
                         (
-                            %s,%s,%s,%s,%s
+                            %s,%s,%s,%s,%s,0
                         )
-
                     """, (
                         switch_id,
                         severity,
@@ -400,27 +414,21 @@ def update_health_to_db(
                         str(temperature),
                         f"High temperature detected on {ip}"
                     ))
-
-                    print(
-                        f"🔥 {severity} TEMPERATURE ALERT: {ip}"
-                    )
-
+            
+            # =====================================
+            # AUTO RESOLVE ALERT
+            # =====================================
+            
             else:
             
-                # =====================================
-                # AUTO RESOLVE OLD ALERTS
-                # =====================================
-
                 cursor.execute("""
-
                     UPDATE alerts
-
-                    SET resolved = 1
-
+                    SET
+                        resolved=1,
+                        resolved_at=CURRENT_TIMESTAMP
                     WHERE switch_id=%s
                     AND metric_type='TEMPERATURE'
                     AND resolved=0
-
                 """, (switch_id,))
             # =========================================
             # AUTO STATUS ENGINE
@@ -468,32 +476,7 @@ def update_health_to_db(
             ))
 
         conn.commit()
-
-        # =========================================
-        # REALTIME SOCKET EVENT
-        # =========================================
-
-        socketio.emit(
         
-            "health_update",
-
-            {
-            
-                "switch_id": switch_id,
-
-                "ip_address": ip,
-
-                "cpu_usage": cpu,
-
-                "memory_usage": memory,
-
-                "temperature": temperature,
-
-                "fan_status": fan,
-
-                "device_status": device_status
-            }
-        )
 
         print(
             f"✅ Health updated: {ip}"
@@ -625,7 +608,8 @@ def update_ports_to_db(ip, port_rows):
         print(f"❌ Port DB Error: {e}")
 
     finally:
-        conn.close()
+        if conn:
+            conn.close()
 
 # =====================================================
 # UPDATE FAN DATA
@@ -691,7 +675,9 @@ def update_fans_to_db(ip, fan_rows):
                         created_at =
                         CURRENT_TIMESTAMP
 
-                """, (
+                """,
+                 
+                (
 
                     switch_id,
 
@@ -700,7 +686,8 @@ def update_fans_to_db(ip, fan_rows):
                     re.sub(r"\D", "", str(fan["Fan"])) or 0,
 
                     fan["Status"],
-
+                    
+        
                     int(fan["Speed"]),
 
                     fan["Airflow"]
@@ -760,7 +747,8 @@ def insert_log(ip, message, severity="INFO", log_type="SYSTEM"):
         print(f"❌ Log Error: {e}")
 
     finally:
-        conn.close()
+        if conn:
+            conn.close()
 
 # =====================================================
 # CSV FOLDERS
@@ -1124,7 +1112,8 @@ def update_csv(file_path, new_rows, key_columns):
             for _, row in new_df.iterrows():
 
                 condition = pd.Series(
-                    [True] * len(old_df)
+                    [True] * len(old_df),
+                    index=old_df.index
                 )
 
                 for key in key_columns:
@@ -1248,12 +1237,12 @@ def get_core_health(conn):
 
     
 
-    insert_log(
-        ip,
-        f"Core switch polled successfully | CPU={cpu}% MEM={memory}% TEMP={temperature}C",
-        severity="INFO",
-        log_type="HEALTH"
-    )
+    # insert_log(
+    #     ip,
+    #     f"Core switch polled successfully | CPU={cpu}% MEM={memory}% TEMP={temperature}C",
+    #     severity="INFO",
+    #     log_type="HEALTH"
+    # )
     # =========================================
     # CORE ONLINE
     # =========================================
@@ -1458,12 +1447,12 @@ def get_edge_health(core_conn, edge_ip):
         # INSERT LOG
         # =========================================
 
-        insert_log(
-            edge_ip,
-            f"Edge switch polled successfully | CPU={cpu}% MEM={memory}% TEMP={temperature}C",
-            severity="INFO",
-            log_type="HEALTH"
-        )
+        # insert_log(
+        #     edge_ip,
+        #     f"Edge switch polled successfully | CPU={cpu}% MEM={memory}% TEMP={temperature}C",
+        #     severity="INFO",
+        #     log_type="HEALTH"
+        # )
         
 
     except Exception as e:
@@ -1479,12 +1468,12 @@ def get_edge_health(core_conn, edge_ip):
             "OFFLINE"
         )
 
-        insert_log(
-            edge_ip,
-            f"Failed to poll edge switch: {e}",
-            severity="ERROR",
-            log_type="SYSTEM"
-        )
+        # insert_log(
+        #     edge_ip,
+        #     f"Failed to poll edge switch: {e}",
+        #     severity="ERROR",
+        #     log_type="SYSTEM"
+        # )
 
     finally:
 

@@ -4,7 +4,7 @@ from flask_cors import CORS
 
 from flask_bcrypt import Bcrypt
 
-from flask_socketio import SocketIO
+# from flask_socketio import SocketIO
 
 from flask_jwt_extended import (
     JWTManager,
@@ -14,6 +14,7 @@ from flask_jwt_extended import (
 )
 
 from sqlalchemy.exc import IntegrityError
+
 
 from config import Config
 
@@ -49,6 +50,7 @@ from routes.health_routes import health_bp
 
 app = Flask(__name__)
 
+
 app.config.from_object(Config)
 app.register_blueprint(settings_bp)
 
@@ -63,6 +65,8 @@ CORS(app)
 # =====================================================
 
 db.init_app(app)
+with app.app_context():
+    db.create_all()
 
 # =====================================================
 # INIT BCRYPT
@@ -80,14 +84,11 @@ jwt = JWTManager(app)
 # SOCKET IO
 # =====================================================
 
-socketio = SocketIO(
-
-    app,
-
-    cors_allowed_origins="*",
-
-    async_mode="threading"
-)
+# socketio = SocketIO(
+#     app,
+#     cors_allowed_origins="*",
+#     async_mode="threading"
+# )
 
 # =====================================================
 # REGISTER BLUEPRINTS
@@ -116,6 +117,7 @@ app.register_blueprint(
 app.register_blueprint(
     health_bp
 )
+
 
 # =====================================================
 # HOME ROUTE
@@ -292,20 +294,7 @@ def me():
 # =====================================================
 
 if __name__ == "__main__":
-
-    with app.app_context():
-
-        db.create_all()
-
-    socketio.run(
-
-        app,
-
-        host="0.0.0.0",
-
-        port=5000,
-
-        debug=True,
-
-        allow_unsafe_werkzeug=True
-    )
+    app.run(
+    host="0.0.0.0",
+    port=5000
+)
