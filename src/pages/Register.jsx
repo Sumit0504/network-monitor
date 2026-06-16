@@ -15,6 +15,10 @@ import {
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 
+import { useNavigate } from "react-router-dom";
+
+
+
 export default function Register() {
 
   const [email, setEmail] = useState("");
@@ -26,6 +30,14 @@ export default function Register() {
   const [error, setError] = useState("");
 
   const [loading, setLoading] = useState(false);
+
+  const [showOTP, setShowOTP] = useState(false);
+
+  const [otp, setOtp] = useState("");
+
+  const [verifyingOTP, setVerifyingOTP] = useState(false);
+
+  const navigate = useNavigate();
 
   // =====================================================
   // REGISTER HANDLER
@@ -75,10 +87,8 @@ export default function Register() {
 
       if (response.ok) {
 
-        alert("Registration successful");
-
-        window.location.href = "/login";
-
+        setShowOTP(true);
+      
       } else {
 
         setError(
@@ -97,6 +107,77 @@ export default function Register() {
       setLoading(false);
     }
   };
+
+  const verifyOTP = async () => {
+
+  setError("");
+
+  setVerifyingOTP(true);
+
+  try {
+
+    const response = await fetch(
+
+      "/api/auth/verify-registration-otp",
+
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          email,
+
+          otp
+
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.ok) {
+
+      localStorage.setItem(
+        "token",
+        data.access_token
+      );
+
+      localStorage.setItem(
+        "username",
+        data.username
+      );
+
+      localStorage.setItem(
+        "role",
+        data.role
+      );
+
+      navigate("/", {
+        replace: true
+      });
+
+    } else {
+
+      setError(
+        data.error || "Invalid OTP"
+      );
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+    setError("OTP verification failed");
+
+  } finally {
+
+    setVerifyingOTP(false);
+  }
+};
 
   // =====================================================
   // GOOGLE LOGIN TEMP
@@ -201,23 +282,16 @@ export default function Register() {
 
             <Input
               id="email"
-
               type="email"
-
               autoComplete="email"
-
               autoFocus
-
               placeholder="you@example.com"
-
               value={email}
-
+              disabled={showOTP}
               onChange={(e) =>
                 setEmail(e.target.value)
               }
-
               className="pl-10 h-12"
-
               required
             />
 
@@ -242,21 +316,15 @@ export default function Register() {
 
             <Input
               id="password"
-
               type="password"
-
               autoComplete="new-password"
-
               placeholder="••••••••"
-
               value={password}
-
+              disabled={showOTP}
               onChange={(e) =>
                 setPassword(e.target.value)
               }
-
               className="pl-10 h-12"
-
               required
             />
 
@@ -281,21 +349,15 @@ export default function Register() {
 
             <Input
               id="confirm"
-
               type="password"
-
               autoComplete="new-password"
-
               placeholder="••••••••"
-
               value={confirmPassword}
-
+              disabled={showOTP}
               onChange={(e) =>
                 setConfirmPassword(e.target.value)
               }
-
               className="pl-10 h-12"
-
               required
             />
 
@@ -310,7 +372,7 @@ export default function Register() {
 
           className="w-full h-12 font-medium"
 
-          disabled={loading}
+          disabled={loading || showOTP}
         >
 
           {loading ? (
@@ -326,6 +388,94 @@ export default function Register() {
         </Button>
 
       </form>
+      {showOTP && (
+
+  <div
+    className="
+      mt-6
+      p-6
+      rounded-xl
+      border
+      bg-card
+      animate-in
+      fade-in
+      zoom-in-95
+      slide-in-from-bottom-2
+      duration-500
+    "
+  >
+
+    <h3 className="text-center font-semibold mb-2">
+
+      Verify Email
+
+    </h3>
+
+    <p className="text-sm text-muted-foreground text-center mb-4">
+
+      Enter the OTP sent to
+
+      <br />
+
+      <strong>{email}</strong>
+
+    </p>
+
+    <Input
+      type="text"
+      maxLength={6}
+      inputMode="numeric"
+      placeholder="Enter OTP"
+      value={otp}
+      onChange={(e) => {     
+
+        setError("");    
+
+        const value = e.target.value
+          .replace(/\D/g, "")
+          .slice(0, 6);
+
+        setOtp(value);    
+
+      }}
+      className="
+        text-center
+        tracking-[0.5em]
+        text-lg
+        h-12
+      "
+    />
+
+    <Button
+
+      className="w-full mt-4"
+
+      onClick={verifyOTP}
+
+      disabled={
+        verifyingOTP ||
+        otp.length !== 6
+      }
+
+    >
+
+      {verifyingOTP ? (
+
+        <>
+          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          Verifying...
+        </>
+
+      ) : (
+
+        "Verify OTP"
+
+      )}
+
+    </Button>
+
+  </div>
+)}
 
     </AuthLayout>
   );

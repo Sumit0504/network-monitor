@@ -2,9 +2,8 @@ from flask import Blueprint, jsonify
 import pymysql
 import os
 
-from dotenv import load_dotenv
-
 from models import InterfaceStatusLog
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -24,15 +23,10 @@ interfaces_bp = Blueprint(
 def get_db():
 
     return pymysql.connect(
-
         host=os.getenv("DB_HOST"),
-
         user=os.getenv("DB_USER"),
-
         password=os.getenv("DB_PASSWORD"),
-
         database=os.getenv("DB_NAME"),
-
         cursorclass=pymysql.cursors.DictCursor
     )
 
@@ -55,9 +49,7 @@ def get_interfaces():
         with conn.cursor() as cursor:
 
             cursor.execute("""
-
                 SELECT
-
                     i.interface_id,
                     i.switch_id,
                     i.interface_name,
@@ -71,12 +63,11 @@ def get_interfaces():
                 FROM interfaces i
 
                 JOIN switches s
-                ON i.switch_id = s.switch_id
+                    ON i.switch_id = s.switch_id
 
                 ORDER BY
                     s.switch_name,
                     i.interface_name
-
             """)
 
             interfaces = cursor.fetchall()
@@ -95,7 +86,7 @@ def get_interfaces():
             conn.close()
 
 # =====================================================
-# GET INTERFACES BY SWITCH
+# GET INTERFACES FOR SPECIFIC SWITCH
 # =====================================================
 
 @interfaces_bp.route(
@@ -113,9 +104,7 @@ def get_interfaces_by_switch(switch_id):
         with conn.cursor() as cursor:
 
             cursor.execute("""
-
                 SELECT
-
                     interface_id,
                     switch_id,
                     interface_name,
@@ -127,7 +116,6 @@ def get_interfaces_by_switch(switch_id):
                 WHERE switch_id = %s
 
                 ORDER BY interface_name
-
             """, (switch_id,))
 
             interfaces = cursor.fetchall()
@@ -146,7 +134,10 @@ def get_interfaces_by_switch(switch_id):
             conn.close()
 
 # =====================================================
-# GET INTERFACE STATUS HISTORY
+# INTERFACE HISTORY
+# =====================================================
+# Placeholder until interface_status_logs
+# feature is fully implemented.
 # =====================================================
 
 @interfaces_bp.route(
@@ -155,39 +146,8 @@ def get_interfaces_by_switch(switch_id):
 )
 def get_interface_history(interface_id):
 
-    try:
-
-        logs = InterfaceStatusLog.query.filter_by(
-
-            interface_id=interface_id
-
-        ).order_by(
-
-            InterfaceStatusLog.changed_at.desc()
-
-        ).all()
-
-        result = []
-
-        for log in logs:
-
-            result.append({
-
-                "log_id": log.log_id,
-
-                "interface_id": log.interface_id,
-
-                "previous_status": log.previous_status,
-
-                "current_status": log.current_status,
-
-                "changed_at": log.changed_at
-            })
-
-        return jsonify(result), 200
-
-    except Exception as e:
-
-        return jsonify({
-            "error": str(e)
-        }), 500
+    return jsonify({
+        "message": "Interface history feature not implemented yet",
+        "interface_id": interface_id,
+        "data": []
+    }), 200

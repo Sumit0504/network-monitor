@@ -45,6 +45,11 @@ class User(db.Model):
         default=lambda: datetime.now(timezone.utc)
     )
 
+    is_verified = db.Column(
+        db.Boolean,
+        default=False
+    )
+
 # =====================================================
 # SWITCHES
 # =====================================================
@@ -249,6 +254,14 @@ class Interface(db.Model):
 
     __tablename__ = "interfaces"
 
+    __table_args__ = (
+        db.UniqueConstraint(
+            "switch_id",
+            "interface_name",
+            name="uq_switch_interface"
+        ),
+    )
+
     interface_id = db.Column(
         db.Integer,
         primary_key=True,
@@ -277,9 +290,18 @@ class Fan(db.Model):
 
     __tablename__ = "fans"
 
+    __table_args__ = (
+        db.UniqueConstraint(
+            "switch_id",
+            "fan_number",
+            name="uq_switch_fan"
+        ),
+    )
+
     fan_id = db.Column(
         db.Integer,
-        primary_key=True
+        primary_key=True,
+        autoincrement=True
     )
 
     switch_id = db.Column(
@@ -287,28 +309,39 @@ class Fan(db.Model):
         db.ForeignKey("switches.switch_id")
     )
 
-    chassis = db.Column(db.String(50))
+    chassis = db.Column(
+        db.String(50)
+    )
 
-    fan_number = db.Column(db.Integer)
+    fan_number = db.Column(
+        db.Integer
+    )
 
-    functional_status = db.Column(db.String(20))
+    functional_status = db.Column(
+        db.String(20)
+    )
 
-    speed = db.Column(db.Integer)
+    speed = db.Column(
+        db.Integer
+    )
 
-    airflow = db.Column(db.String(50))
+    airflow = db.Column(
+        db.String(50)
+    )
 
     created_at = db.Column(
         db.DateTime,
         default=lambda: datetime.now(timezone.utc)
     )
-
+    
 class InterfaceStatusLog(db.Model):
 
     __tablename__ = "interface_status_logs"
 
     log_id = db.Column(
         db.BigInteger,
-        primary_key=True
+        primary_key=True,
+        autoincrement=True
     )
 
     interface_id = db.Column(
@@ -330,8 +363,6 @@ class InterfaceStatusLog(db.Model):
         db.DateTime,
         default=lambda: datetime.now(timezone.utc)
     )
-    
-
 
 # =====================================================
 # NETWORK ALERTS
@@ -455,3 +486,39 @@ class NetworkSettings(db.Model):
         default=lambda: datetime.now(timezone.utc),
         onupdate=datetime.utcnow
     )
+
+
+class EmailOTP(db.Model):
+
+    __tablename__ = "email_otps"
+
+    otp_id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    email = db.Column(
+        db.String(120),
+        nullable=False
+    )
+
+    otp_code = db.Column(
+        db.String(6),
+        nullable=False
+    )
+
+    expires_at = db.Column(
+        db.DateTime,
+        nullable=False
+    )
+
+    is_used = db.Column(
+        db.Boolean,
+        default=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc)
+    )
+

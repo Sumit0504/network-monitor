@@ -26,6 +26,7 @@ import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
+import VerifyRegistrationOTP from "@/pages/VerifyRegistrationOTP";
 
 // =====================================================
 // APP PAGES
@@ -67,7 +68,11 @@ function App() {
           path="/forgot-password"
           element={<ForgotPassword />}
         />
-
+        
+        <Route
+          path="/verify-registration-otp"
+          element={<VerifyRegistrationOTP />}
+        />
         <Route
           path="/reset-password"
           element={<ResetPassword />}

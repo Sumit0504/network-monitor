@@ -42,9 +42,15 @@ export default function Assistant() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/llm/chat", {
+      const token = localStorage.getItem("token");
+      const headers = { "Content-Type": "application/json" };
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+
+      const res = await fetch("/api/assistant/chat", {
         method:  "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: headers,
         body:    JSON.stringify({ message: msg, session_id: SESSION_ID }),
       });
       const data = await res.json();
@@ -69,9 +75,15 @@ export default function Assistant() {
   };
 
   const clearChat = async () => {
-    await fetch("/api/llm/clear", {
+    const token = localStorage.getItem("token");
+    const headers = { "Content-Type": "application/json" };
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    await fetch("/api/assistant/clear", {
       method:  "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: headers,
       body:    JSON.stringify({ session_id: SESSION_ID }),
     });
     setMessages([

@@ -27,24 +27,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
-
+  
     container_name: nexus_backend
     restart: unless-stopped
-
+  
+    env_file:
+      - ./backend/.env
+  
     environment:
       DB_HOST: db
-      DB_USER: root
-      DB_PASSWORD: '1234'
-      DB_NAME: network_monitor
-      JWT_SECRET_KEY: "a8d566a62ea52fee59eca440d0f46c55b848ecac8aeea665d6f460075854714"
-
+  
     ports:
       - "5000:5000"
-
+  
     depends_on:
       db:
         condition: service_healthy
-
+  
     volumes:
       - ./backend/switch_health_logs:/app/switch_health_logs
 
@@ -75,15 +74,21 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
-
     container_name: nexus_frontend
     restart: unless-stopped
-
     ports:
       - "80:80"
-
     depends_on:
       - backend
+  ollama:
+    image: ollama/ollama
+    container_name: nexus_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
 
 volumes:
   mysql_data:
+  ollama_data:
