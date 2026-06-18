@@ -29,7 +29,7 @@ from utils.email_service import (
 from routes.assistant_routes import (
     assistant_bp
 )
-
+print("ASSISTANT BLUEPRINT REGISTERED")
 from extensions import mail
 
 from sqlalchemy.exc import IntegrityError
@@ -180,6 +180,24 @@ def debug_mail():
 # =====================================================
 # SMTP TEST ROUTE
 # =====================================================
+@app.route("/debug-jwt")
+@jwt_required()
+def debug_jwt():
+    return {
+        "user": get_jwt_identity()
+    }
+
+@app.route("/debug-routes")
+def debug_routes():
+
+    routes = []
+
+    for rule in app.url_map.iter_rules():
+        routes.append(str(rule))
+
+    return {
+        "routes": routes
+    }
 
 @app.route("/test-mail")
 def test_mail():

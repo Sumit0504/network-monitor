@@ -90,9 +90,13 @@ TOOL_MAP = [
 )
 @jwt_required()
 def chat():
+
     try:
-        user_id = get_jwt_identity()
+        print("=== CHAT HIT ===")
+        user_id = str(get_jwt_identity())
+        print("USER ID:", user_id)
         data = request.get_json() or {}
+
 
         message = data.get("message", "").strip()
         if not message:
@@ -157,11 +161,30 @@ Data:
             "error": str(e)
         }), 500
 
+@assistant_bp.route(
+    "/api/assistant/test",
+    methods=["GET"]
+)
+@jwt_required()
+def test_jwt():
+
+    return jsonify({
+
+        "user_id":
+        get_jwt_identity(),
+
+        "status":
+        "jwt working"
+
+    })
+
 
 @assistant_bp.route(
     "/api/assistant/clear",
     methods=["POST"]
 )
+
+
 @jwt_required()
 def clear_chat():
     try:
