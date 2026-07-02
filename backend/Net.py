@@ -20,14 +20,15 @@ CORE_SWITCH = {
     "username": "admin",
     "password": "Admin@123",
     "port": 22,
-    "global_delay_factor": 2,
+    "global_delay_factor": 2, 
 }
 
 EDGE_SWITCHES = [
     "192.168.10.211",
 ]
 
-INTERVAL = 60
+INTERVAL = 180  # 3 minutes
+TRIGGER_FILE = "/tmp/nexus_run_now.flag"  # API writes this; Net.py deletes it
 CSV_FOLDER = "switch_health_logs"
 
 os.makedirs(CSV_FOLDER, exist_ok=True)
@@ -731,9 +732,10 @@ def insert_log(ip, message, severity="INFO", log_type="SYSTEM"):
                     switch_id,
                     log_type,
                     severity,
-                    message
+                    message,
+                    created_at
                 )
-                VALUES (%s,%s,%s,%s)
+                VALUES (%s,%s,%s,%s, NOW())
             """, (
                 switch_id,
                 log_type,
@@ -1488,19 +1490,18 @@ def get_edge_health(core_conn, edge_ip):
         except:
             pass
 # =====================================================
-# MAIN LOOP
+# MONITORING CYCLE (extracted so manual trigger reuses it)
 # =====================================================
 
-while True:
-
+def run_monitoring_cycle():
+    """Execute one full monitoring cycle (core + all edge switches)."""
     print("\n========================================")
-    print("🚀 NETWORK MONITOR STARTED")
+    print("🚀 NETWORK MONITOR CYCLE STARTED")
+    print(f"   {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("========================================")
 
     try:
-
         core_conn = ConnectHandler(**CORE_SWITCH)
-
         print("✅ Connected to CORE SWITCH")
 
         get_core_health(core_conn)
@@ -1509,20 +1510,36 @@ while True:
             get_edge_health(core_conn, edge_ip)
 
         core_conn.disconnect()
-
         print("\n✅ Monitoring Cycle Completed")
 
     except Exception as e:
-
         print(f"\n❌ MAIN ERROR: {e}")
+        update_switch_status(CORE_SWITCH["host"], "OFFLINE")
 
-        # =====================================
-        # CORE OFFLINE
-        # =====================================
 
-        update_switch_status(
-            CORE_SWITCH["host"],
-            "OFFLINE"
-        )
+# =====================================================
+# MAIN LOOP
+# =====================================================
 
-    time.sleep(INTERVAL)
+while True:
+    # Remove trigger file if it exists (manual run requested by API)
+    triggered = False
+    try:
+        if os.path.exists(TRIGGER_FILE):
+            os.remove(TRIGGER_FILE)
+            triggered = True
+            print("⚡ MANUAL RUN TRIGGERED via API")
+    except Exception:
+        pass
+
+    run_monitoring_cycle()
+
+    # Wait INTERVAL seconds, but wake up early if trigger file appears
+    waited = 0
+    POLL_STEP = 5  # check every 5 seconds for trigger
+    while waited < INTERVAL:
+        time.sleep(POLL_STEP)
+        waited += POLL_STEP
+        if os.path.exists(TRIGGER_FILE):
+            print("⚡ Early wake-up: manual trigger detected")
+            break

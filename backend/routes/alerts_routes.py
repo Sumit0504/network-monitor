@@ -43,7 +43,7 @@ def get_db():
     methods=["GET"]
 )
 def get_alerts():
-
+    conn = None
     try:
 
         conn = get_db()
@@ -77,9 +77,9 @@ def get_alerts():
 
             for a in alerts:
                 if a.get("created_at"):
-                    a["created_at"] = a["created_at"].strftime("%Y-%m-%dT%H:%M:%S")
+                    a["created_at"] = a["created_at"].strftime("%Y-%m-%dT%H:%M:%SZ")
                 if a.get("resolved_at"):
-                    a["resolved_at"] = a["resolved_at"].strftime("%Y-%m-%dT%H:%M:%S")
+                    a["resolved_at"] = a["resolved_at"].strftime("%Y-%m-%dT%H:%M:%SZ")
 
         return jsonify(alerts)
 
@@ -90,8 +90,8 @@ def get_alerts():
         }), 500
 
     finally:
-
-        conn.close()
+        if conn:
+            conn.close()
 
 # =====================================================
 # RESOLVE ALERT

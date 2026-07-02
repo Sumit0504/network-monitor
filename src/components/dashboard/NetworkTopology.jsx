@@ -247,7 +247,7 @@ export default function NetworkTopology({
 
         </div>
 
-        {/* CONNECTION LINES */}
+        {/* CONNECTION LINES - SVG */}
 
         <svg
           className="absolute inset-0 w-full h-full"
@@ -293,7 +293,7 @@ export default function NetworkTopology({
 
         </svg>
 
-        {/* CORE */}
+        {/* CORE NODE */}
 
         {coreSwitch && (
 
@@ -305,7 +305,7 @@ export default function NetworkTopology({
           />
         )}
 
-        {/* EDGES */}
+        {/* EDGE NODES */}
 
         {edgeSwitches.map((sw, i) => {
 

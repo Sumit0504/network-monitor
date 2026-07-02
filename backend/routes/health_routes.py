@@ -53,7 +53,7 @@ def get_health_history(switch_id):
                 log.fan_status,
 
                 "logged_at":
-                log.checked_at.strftime("%Y-%m-%dT%H:%M:%S") if log.checked_at else None,
+                log.logged_at.strftime("%Y-%m-%dT%H:%M:%SZ") if log.logged_at else None,
 
             })
 

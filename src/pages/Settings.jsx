@@ -9,7 +9,10 @@ import {
 
   Settings as SettingsIcon,
   Save,
-  Thermometer
+  Thermometer,
+  Plus,
+  Trash,
+  Network
 
 } from "lucide-react";
 
@@ -35,6 +38,68 @@ export default function Settings() {
 
     temp_critical_threshold: 55,
   });
+
+  const [ipInput, setIpInput] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+
+  const handleAddSwitch = async () => {
+    const trimmedIp = ipInput.trim();
+    if (!trimmedIp) {
+      alert("Please enter an IP address");
+      return;
+    }
+    setActionLoading(true);
+    try {
+      const response = await fetch("/api/switches/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ip_address: trimmedIp }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        alert(data.message || "Switch added successfully");
+        setIpInput("");
+      } else {
+        alert(data.error || "Failed to add switch");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error adding switch");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRemoveSwitch = async () => {
+    const trimmedIp = ipInput.trim();
+    if (!trimmedIp) {
+      alert("Please enter an IP address");
+      return;
+    }
+    if (!confirm(`Are you sure you want to remove switch ${trimmedIp}? This will delete all its historical health data, logs, alerts, and ports.`)) {
+      return;
+    }
+    setActionLoading(true);
+    try {
+      const response = await fetch("/api/switches/remove", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ip_address: trimmedIp }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        alert(data.message || "Switch removed successfully");
+        setIpInput("");
+      } else {
+        alert(data.error || "Failed to remove switch");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error removing switch");
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   // =====================================================
   // FETCH SETTINGS
@@ -294,6 +359,90 @@ export default function Settings() {
           Save Settings
 
         </Button>
+
+      </div>
+
+      {/* SWITCH FLEET MANAGEMENT PANEL */}
+
+      <div className="glass-panel rounded-xl p-6 space-y-6 mt-6">
+
+        <div className="flex items-center gap-2">
+
+          <Network className="w-4 h-4 text-cyan-400" />
+
+          <h3 className="text-sm font-semibold text-white">
+
+            Switch Fleet Management
+
+          </h3>
+
+        </div>
+
+        <div className="space-y-2">
+
+          <Label>
+
+            Switch IP Address
+
+          </Label>
+
+          <Input
+
+            type="text"
+
+            placeholder="e.g. 192.168.10.212"
+
+            value={ipInput}
+
+            onChange={(e) => setIpInput(e.target.value)}
+
+            disabled={actionLoading}
+
+          />
+
+          <p className="text-[11px] text-muted-foreground mt-1">
+
+            Add a new switch IP to start polling its health stats, or remove a switch to delete all associated metrics.
+
+          </p>
+
+        </div>
+
+        <div className="flex gap-3">
+
+          <Button 
+
+            onClick={handleAddSwitch} 
+
+            disabled={actionLoading}
+
+            className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/30"
+
+          >
+
+            <Plus className="w-4 h-4 mr-2" />
+
+            Add Switch
+
+          </Button>
+
+          <Button 
+
+            onClick={handleRemoveSwitch} 
+
+            disabled={actionLoading}
+
+            variant="destructive"
+
+          >
+
+            <Trash className="w-4 h-4 mr-2" />
+
+            Remove Switch
+
+          </Button>
+
+        </div>
 
       </div>
 

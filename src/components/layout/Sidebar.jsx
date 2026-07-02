@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -9,7 +9,10 @@ import {
   Radio,
   ChevronLeft,
   ChevronRight,
-  Bot
+  Bot,
+  LogOut,
+  Play,
+  Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -27,6 +30,32 @@ const navItems = [
 
 export default function Sidebar({ collapsed, onToggle }) {
   const location = useLocation();
+  const [running, setRunning] = useState(false);
+  const [toast, setToast] = useState('');
+
+  const handleRunNow = async () => {
+    if (running) return;
+    setRunning(true);
+    setToast('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('/api/monitor/run', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setToast('✅ Cycle triggered!');
+      } else {
+        setToast(`❌ ${data.error || 'Failed'}`);
+      }
+    } catch {
+      setToast('❌ Network error');
+    } finally {
+      setRunning(false);
+      setTimeout(() => setToast(''), 4000);
+    }
+  };
 
   return (
     <aside className={cn(
@@ -81,6 +110,51 @@ export default function Sidebar({ collapsed, onToggle }) {
           );
         })}
       </nav>
+
+      {/* Run Now button */}
+      <div className="px-2 mb-1">
+        <button
+          onClick={handleRunNow}
+          disabled={running}
+          title="Run monitoring cycle now"
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group",
+            "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10",
+            running && "opacity-60 cursor-not-allowed"
+          )}
+        >
+          {running
+            ? <Loader2 className="w-5 h-5 flex-shrink-0 animate-spin" />
+            : <Play className="w-5 h-5 flex-shrink-0" />
+          }
+          {!collapsed && (
+            <span className="text-sm font-medium truncate">
+              {running ? 'Running…' : 'Run Now'}
+            </span>
+          )}
+        </button>
+        {!collapsed && toast && (
+          <p className="text-[11px] px-3 pb-1 text-muted-foreground">{toast}</p>
+        )}
+      </div>
+
+      {/* Logout button */}
+      <button
+        onClick={() => {
+          localStorage.removeItem("token");
+          localStorage.removeItem("username");
+          localStorage.removeItem("role");
+          window.location.href = "/login";
+        }}
+        className={cn(
+          "flex items-center gap-3 px-3 py-2.5 mx-2 mb-2 rounded-lg transition-all duration-200 group text-red-400 hover:text-red-300 hover:bg-red-500/10"
+        )}
+      >
+        <LogOut className="w-5 h-5 flex-shrink-0" />
+        {!collapsed && (
+          <span className="text-sm font-medium truncate">Logout</span>
+        )}
+      </button>
 
       {/* Collapse toggle */}
       <button 

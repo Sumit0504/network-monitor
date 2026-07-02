@@ -14,6 +14,9 @@ class Config:
 
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
+    from datetime import timedelta
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=30)
+
     # =====================================
     # MAIL CONFIG
     # =====================================

@@ -64,6 +64,7 @@ from routes.health_routes import health_bp
 
 from routes.otp_routes import otp_bp
 
+from routes.monitor_routes import monitor_bp
 
 
 # =====================================================
@@ -148,7 +149,9 @@ app.register_blueprint(
     health_bp
 )
 
-
+app.register_blueprint(
+    monitor_bp
+)
 
 
 # =====================================================

@@ -43,17 +43,64 @@ export default function Assistant() {
 
     try {
       const token = localStorage.getItem("token");
-      const headers = { "Content-Type": "application/json" };
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
+      console.log("🔑 Token present:", !!token, token ? token.substring(0, 30) + "..." : "NONE");
+
+      if (!token) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: "⚠️ **Not authenticated.** Please log out and log back in, then try again.",
+          },
+        ]);
+        setLoading(false);
+        return;
       }
+
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      };
 
       const res = await fetch("/api/assistant/chat", {
         method:  "POST",
         headers: headers,
         body:    JSON.stringify({ message: msg, session_id: SESSION_ID }),
       });
+
+      console.log("📡 Response status:", res.status);
       const data = await res.json();
+      console.log("📦 Response data:", data);
+
+      if (!res.ok) {
+        // Handle auth error
+        if (res.status === 401 || res.status === 422) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("username");
+          localStorage.removeItem("role");
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content:
+                "⚠️ **Session expired or invalid.** Redirecting to login page...",
+            },
+          ]);
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 1500);
+        } else {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: `⚠️ Error (${res.status}): ${data.error || data.msg || "Unknown error occurred."}`,
+            },
+          ]);
+        }
+        return;
+      }
+
       setMessages((prev) => [
         ...prev,
         {
@@ -61,12 +108,13 @@ export default function Assistant() {
           content: data.reply || "Sorry, I couldn't get a response.",
         },
       ]);
-    } catch {
+    } catch (err) {
+      console.error("❌ Assistant fetch error:", err);
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: "⚠️ Connection error. Is the backend running?",
+          content: "⚠️ Connection error. Please check that the backend is running.",
         },
       ]);
     } finally {

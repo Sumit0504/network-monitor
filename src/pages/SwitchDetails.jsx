@@ -661,7 +661,16 @@ export default function SwitchDetails() {
 
                     <td className="py-3 text-muted-foreground text-xs">
 
-                      {port.last_changed || "--"}
+                      {port.last_changed
+                        ? new Date(port.last_changed).toLocaleString(undefined, {
+                            month: "short",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                            hour12: false
+                          })
+                        : "--"}
 
                     </td>
 

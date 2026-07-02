@@ -48,7 +48,7 @@ def get_db():
     methods=["GET"]
 )
 def get_settings():
-
+    conn = None
     try:
 
         conn = get_db()
@@ -78,8 +78,8 @@ def get_settings():
         }), 500
 
     finally:
-
-        conn.close()
+        if conn:
+            conn.close()
 
 # =====================================================
 # UPDATE SETTINGS
@@ -92,7 +92,7 @@ def get_settings():
     methods=["PUT"]
 )
 def update_settings():
-
+    conn = None
     try:
 
         data = request.get_json()
@@ -207,5 +207,5 @@ def update_settings():
         }), 500
 
     finally:
-
-        conn.close()
+        if conn:
+            conn.close()

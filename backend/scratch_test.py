@@ -18,6 +18,6 @@ with app.app_context():
     client = app.test_client()
     res = client.post("/api/assistant/chat", 
                       headers={"Authorization": f"Bearer {token}"},
-                      json={"message": "Which switch is offline?"})
+                      json={"message": "total no. of switches"})
     print("STATUS CODE:", res.status_code)
     print("RESPONSE DATA:", res.get_data(as_text=True))

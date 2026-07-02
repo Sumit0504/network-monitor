@@ -42,7 +42,7 @@ def get_db():
     methods=["GET"]
 )
 def get_logs():
-
+    conn = None
     try:
 
         conn = get_db()
@@ -77,7 +77,7 @@ def get_logs():
 
             for l in logs:
                 if l.get("created_at"):
-                    l["created_at"] = l["created_at"].strftime("%Y-%m-%dT%H:%M:%S")
+                    l["created_at"] = l["created_at"].strftime("%Y-%m-%dT%H:%M:%SZ")
 
         return jsonify(logs)
 
@@ -88,5 +88,5 @@ def get_logs():
         }), 500
 
     finally:
-
-        conn.close()
+        if conn:
+            conn.close()
